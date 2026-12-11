@@ -2,15 +2,8 @@
   "name": "handict",
   "private": true,
   "packageManager": "pnpm@10.30.3",
-  "engines": {
-    "node": ">=22"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "sharp"
-    ]
-  },
+  "engines": { "node": ">=22" },
+  "pnpm": { "onlyBuiltDependencies": ["esbuild"] },
   "scripts": {
     "dev": "pnpm --filter @handict/web dev",
     "build": "pnpm --filter @handict/web build",

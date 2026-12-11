@@ -1,55 +1,120 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { initApp } from "@freeappstore/sdk";
-import { type NavItem, PageHeader, Shell } from "@freeappstore/sdk/ui";
+import { Shell, PageHeader } from "@freeappstore/sdk/ui";
+import type { DictEntry } from "./data/dictionary";
+import { getSavedIds, toggleSaved } from "./data/saved";
+import { SearchScreen } from "./screens/SearchScreen";
+import { BrowseScreen } from "./screens/BrowseScreen";
+import { SavedScreen } from "./screens/SavedScreen";
+import { DetailScreen } from "./screens/DetailScreen";
 
-// "handict" is replaced by the CLI scaffold or deployment flow with this app's id.
-export const fas = initApp({ appId: "handict" });
+const fas = initApp({ appId: "handict" });
 
-// The app's screens. Shell renders them as the navbar: a <nav> in its topbar
-// with the current screen highlighted, collapsing to a menu on phones.
-// Add one entry per primary screen; `title` becomes the browser tab title.
-const NAV: NavItem[] = [
-  { label: "Home", href: "/", title: "HanDict – Chinese Dictionary" },
-  { label: "About", href: "/about", title: "About — HanDict – Chinese Dictionary" },
+const ABOUT = `HanDict is a free offline Chinese–English dictionary with pinyin, tone colours, HSK level badges, example sentences, and word bookmarking. All data stays on your device.`;
+
+type Screen = "search" | "browse" | "saved";
+
+const NAV = [
+  {
+    label: "Search",
+    href: "/search",
+    title: "Search – HanDict",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
+        <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.8"/>
+        <path d="M13 13l3.5 3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+      </svg>
+    ),
+  },
+  {
+    label: "Browse",
+    href: "/browse",
+    title: "Browse – HanDict",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
+        <rect x="3" y="4" width="14" height="2" rx="1" fill="currentColor"/>
+        <rect x="3" y="9" width="10" height="2" rx="1" fill="currentColor"/>
+        <rect x="3" y="14" width="12" height="2" rx="1" fill="currentColor"/>
+      </svg>
+    ),
+  },
+  {
+    label: "Saved",
+    href: "/saved",
+    title: "Saved – HanDict",
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
+        <path d="M5 3h10a1 1 0 011 1v12.5l-6-3-6 3V4a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
+      </svg>
+    ),
+  },
 ];
 
-export default function App() {
-  const [path, setPath] = useState(() => window.location.pathname);
+const HREF_TO_SCREEN: Record<string, Screen> = {
+  "/search": "search",
+  "/browse": "browse",
+  "/saved": "saved",
+};
 
-  // Keep the screen in step with the browser's back and forward buttons.
+export default function App() {
+  const [screen, setScreen] = useState<Screen>("search");
+  const [detail, setDetail] = useState<DictEntry | null>(null);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+
   useEffect(() => {
-    const sync = () => setPath(window.location.pathname);
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
+    getSavedIds().then(setSavedIds);
   }, []);
 
-  // Nav clicks switch screens without a page load. Shell scrolls to the top
-  // and moves focus to the new screen's PageHeader.
+  const handleToggleSave = async (id: string) => {
+    const next = await toggleSaved(id);
+    setSavedIds(next);
+  };
+
+  const handleSelect = (entry: DictEntry) => setDetail(entry);
+  const handleBack = () => setDetail(null);
+
   const navigate = (href: string) => {
-    window.history.pushState(null, "", href);
-    setPath(window.location.pathname);
+    const s = HREF_TO_SCREEN[href];
+    if (s) {
+      setScreen(s);
+      setDetail(null);
+    }
   };
 
   return (
-    <Shell app={fas} appName={"HanDict – Chinese Dictionary"} nav={NAV} onNavigate={navigate}>
-      <div className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-        {path === "/about" ? <About /> : <Home />}
-      </div>
+    <Shell
+      app={fas}
+      appName="HanDict"
+      nav={NAV}
+      onNavigate={navigate}
+      about={ABOUT}
+    >
+      {detail ? (
+        <DetailScreen
+          entry={detail}
+          saved={savedIds.includes(detail.id)}
+          onToggleSave={handleToggleSave}
+          onBack={handleBack}
+        />
+      ) : screen === "search" ? (
+        <SearchScreen
+          savedIds={savedIds}
+          onToggleSave={handleToggleSave}
+          onSelect={handleSelect}
+        />
+      ) : screen === "browse" ? (
+        <BrowseScreen
+          savedIds={savedIds}
+          onToggleSave={handleToggleSave}
+          onSelect={handleSelect}
+        />
+      ) : (
+        <SavedScreen
+          savedIds={savedIds}
+          onToggleSave={handleToggleSave}
+          onSelect={handleSelect}
+        />
+      )}
     </Shell>
-  );
-}
-
-function Home() {
-  return <PageHeader title={"Welcome to HanDict – Chinese Dictionary"} description="Edit web/src/App.tsx to get started." />;
-}
-
-function About() {
-  return (
-    <>
-      <PageHeader title="About" />
-      <p style={{ color: "var(--muted)" }}>
-        HanDict – Chinese Dictionary_TEXT is a free app on <a href="https://freeappstore.online">FreeAppStore</a>.
-      </p>
-    </>
   );
 }
