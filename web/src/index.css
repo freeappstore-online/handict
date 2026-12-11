@@ -1,4 +1,30 @@
 @import "tailwindcss";
+@source "../node_modules/@freeappstore/sdk/dist";
+@source "../../node_modules/@freeappstore/sdk/dist";
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep, var(--paper));
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong, var(--ink));
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong, var(--line));
+  --color-panel: var(--panel);
+  --color-panel-glass: var(--panel-glass, var(--panel));
+  --color-popover: var(--popover, var(--paper));
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft, var(--accent));
+  --color-accent-deep: var(--accent-deep, var(--accent));
+  --color-accent-hover: var(--accent-hover, var(--accent));
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft, var(--success));
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft, var(--warning));
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft, var(--danger));
+  --color-scrim: var(--scrim, rgb(0 0 0 / 45%));
+}
 
 :root {
   --paper: #ffffff;
@@ -56,7 +82,7 @@ h1, h2, h3 {
 }
 
 .hanzi {
-  font-family: "Noto Serif SC", "STSong", "SimSun", serif;
+  font-family: serif;
 }
 
 .tone-1 { color: #c0392b; }

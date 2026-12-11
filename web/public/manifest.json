@@ -6,7 +6,8 @@
   "background_color": "#ffffff",
   "theme_color": "#c0392b",
   "orientation": "any",
+  "min_viewport_width": 320,
   "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "/icon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }

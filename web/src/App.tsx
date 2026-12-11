@@ -60,14 +60,23 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>("search");
   const [detail, setDetail] = useState<DictEntry | null>(null);
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [savedError, setSavedError] = useState<string | null>(null);
 
   useEffect(() => {
-    getSavedIds().then(setSavedIds);
+    try {
+      setSavedIds(getSavedIds());
+    } catch (error) {
+      setSavedError(error instanceof Error ? error.message : "Could not read saved words.");
+    }
   }, []);
 
-  const handleToggleSave = async (id: string) => {
-    const next = await toggleSaved(id);
-    setSavedIds(next);
+  const handleToggleSave = (id: string) => {
+    try {
+      setSavedIds(toggleSaved(id));
+      setSavedError(null);
+    } catch (error) {
+      setSavedError(error instanceof Error ? error.message : "Could not save this word.");
+    }
   };
 
   const handleSelect = (entry: DictEntry) => setDetail(entry);
@@ -89,6 +98,7 @@ export default function App() {
       onNavigate={navigate}
       about={ABOUT}
     >
+      {savedError && <p role="alert" className="max-w-2xl mx-auto mb-4 rounded-lg border p-3" style={{ color: "var(--danger)", borderColor: "var(--danger)" }}>{savedError}</p>}
       {detail ? (
         <DetailScreen
           entry={detail}
