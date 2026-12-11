@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { PageHeader } from "@freeappstore/sdk/ui";
 import { DICTIONARY, byHsk, type DictEntry } from "../data/dictionary";
 import { EntryCard } from "../components/EntryCard";
+import { PageHeader } from "../components/PageHeader";
 
 interface Props {
   savedIds: string[];
@@ -9,7 +9,17 @@ interface Props {
   onSelect: (entry: DictEntry) => void;
 }
 
-const TAGS = ["all", "greeting", "food", "time", "emotion", "grammar", "technology", "nature", "movement"];
+const TAGS = [
+  "all",
+  "greeting",
+  "food",
+  "time",
+  "emotion",
+  "grammar",
+  "technology",
+  "nature",
+  "movement",
+];
 
 export function BrowseScreen({ savedIds, onToggleSave, onSelect }: Props) {
   const [mode, setMode] = useState<"hsk" | "tag">("hsk");
@@ -24,7 +34,7 @@ export function BrowseScreen({ savedIds, onToggleSave, onSelect }: Props) {
       : DICTIONARY.filter((e) => e.tags.includes(tag));
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto px-4 py-6">
       <PageHeader title="Browse" />
 
       {/* Mode toggle */}
@@ -45,61 +55,57 @@ export function BrowseScreen({ savedIds, onToggleSave, onSelect }: Props) {
         ))}
       </div>
 
-      {/* HSK selector */}
+      {/* HSK level selector */}
       {mode === "hsk" && (
-        <div className="flex gap-2 mb-6 flex-wrap">
+        <div className="flex gap-2 flex-wrap mb-5">
           {[1, 2, 3, 4, 5, 6].map((lvl) => (
             <button
               key={lvl}
               onClick={() => setHskLevel(lvl)}
-              className="w-12 h-12 rounded-xl text-sm font-bold transition-all"
+              className="px-3 py-1.5 rounded-lg text-sm font-bold transition-all"
               style={{
                 background: hskLevel === lvl ? "var(--accent)" : "var(--panel)",
                 color: hskLevel === lvl ? "#fff" : "var(--ink)",
                 border: "1.5px solid " + (hskLevel === lvl ? "var(--accent)" : "var(--line)"),
               }}
             >
-              {lvl}
+              HSK {lvl}
             </button>
           ))}
-          <span className="self-center text-sm ml-1" style={{ color: "var(--muted)" }}>
-            HSK Level
-          </span>
         </div>
       )}
 
       {/* Tag selector */}
       {mode === "tag" && (
-        <div className="flex gap-2 mb-6 flex-wrap">
+        <div className="flex gap-2 flex-wrap mb-5">
           {TAGS.map((t) => (
             <button
               key={t}
               onClick={() => setTag(t)}
-              className="px-3 py-1.5 rounded-full text-sm font-medium capitalize transition-all"
+              className="px-3 py-1.5 rounded-lg text-sm font-semibold capitalize transition-all"
               style={{
                 background: tag === t ? "var(--accent)" : "var(--panel)",
                 color: tag === t ? "#fff" : "var(--ink)",
                 border: "1.5px solid " + (tag === t ? "var(--accent)" : "var(--line)"),
               }}
             >
-              {t}
+              {t === "all" ? "All Topics" : t}
             </button>
           ))}
         </div>
       )}
 
-      {/* Count */}
-      <p className="text-sm mb-4" style={{ color: "var(--muted)" }}>
-        {entries.length} word{entries.length !== 1 ? "s" : ""}
-        {mode === "hsk" ? ` in HSK ${hskLevel}` : tag !== "all" ? ` tagged "${tag}"` : ""}
-      </p>
-
+      {/* Entry list */}
       {entries.length === 0 ? (
-        <div className="text-center py-12" style={{ color: "var(--muted)" }}>
-          <p>No entries found</p>
+        <div className="text-center py-16" style={{ color: "var(--muted)" }}>
+          <div className="text-5xl mb-4">📭</div>
+          <p className="text-lg font-medium">No entries found</p>
         </div>
       ) : (
         <div className="space-y-3">
+          <p className="text-sm mb-2" style={{ color: "var(--muted)" }}>
+            {entries.length} word{entries.length !== 1 ? "s" : ""}
+          </p>
           {entries.map((entry) => (
             <EntryCard
               key={entry.id}

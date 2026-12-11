@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { initApp } from "@freeappstore/sdk";
-import { Shell, PageHeader } from "@freeappstore/sdk/ui";
+import { Shell } from "@freeappstore/sdk/ui";
 import type { DictEntry } from "./data/dictionary";
 import { getSavedIds, toggleSaved } from "./data/saved";
 import { SearchScreen } from "./screens/SearchScreen";
@@ -10,7 +10,8 @@ import { DetailScreen } from "./screens/DetailScreen";
 
 const fas = initApp({ appId: "handict" });
 
-const ABOUT = `HanDict is a free offline Chinese–English dictionary with pinyin, tone colours, HSK level badges, example sentences, and word bookmarking. All data stays on your device.`;
+const ABOUT =
+  "HanDict is a free offline Chinese–English dictionary with pinyin, tone colours, HSK level badges, example sentences, and word bookmarking. All data stays on your device.";
 
 type Screen = "search" | "browse" | "saved";
 
@@ -21,8 +22,8 @@ const NAV = [
     title: "Search – HanDict",
     icon: (
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-        <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.8"/>
-        <path d="M13 13l3.5 3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M13 13l3.5 3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -32,9 +33,9 @@ const NAV = [
     title: "Browse – HanDict",
     icon: (
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-        <rect x="3" y="4" width="14" height="2" rx="1" fill="currentColor"/>
-        <rect x="3" y="9" width="10" height="2" rx="1" fill="currentColor"/>
-        <rect x="3" y="14" width="12" height="2" rx="1" fill="currentColor"/>
+        <rect x="3" y="4" width="14" height="2" rx="1" fill="currentColor" />
+        <rect x="3" y="9" width="10" height="2" rx="1" fill="currentColor" />
+        <rect x="3" y="14" width="12" height="2" rx="1" fill="currentColor" />
       </svg>
     ),
   },
@@ -44,7 +45,12 @@ const NAV = [
     title: "Saved – HanDict",
     icon: (
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-        <path d="M5 3h10a1 1 0 011 1v12.5l-6-3-6 3V4a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
+        <path
+          d="M5 3h10a1 1 0 011 1v12.5l-6-3-6 3V4a1 1 0 011-1z"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
       </svg>
     ),
   },
@@ -59,24 +65,11 @@ const HREF_TO_SCREEN: Record<string, Screen> = {
 export default function App() {
   const [screen, setScreen] = useState<Screen>("search");
   const [detail, setDetail] = useState<DictEntry | null>(null);
-  const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [savedError, setSavedError] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      setSavedIds(getSavedIds());
-    } catch (error) {
-      setSavedError(error instanceof Error ? error.message : "Could not read saved words.");
-    }
-  }, []);
+  const [savedIds, setSavedIds] = useState<string[]>(() => getSavedIds());
 
   const handleToggleSave = (id: string) => {
-    try {
-      setSavedIds(toggleSaved(id));
-      setSavedError(null);
-    } catch (error) {
-      setSavedError(error instanceof Error ? error.message : "Could not save this word.");
-    }
+    const next = toggleSaved(id);
+    setSavedIds(next);
   };
 
   const handleSelect = (entry: DictEntry) => setDetail(entry);
@@ -98,7 +91,6 @@ export default function App() {
       onNavigate={navigate}
       about={ABOUT}
     >
-      {savedError && <p role="alert" className="max-w-2xl mx-auto mb-4 rounded-lg border p-3" style={{ color: "var(--danger)", borderColor: "var(--danger)" }}>{savedError}</p>}
       {detail ? (
         <DetailScreen
           entry={detail}

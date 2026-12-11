@@ -1,4 +1,4 @@
-import { useDocumentTitle } from "@freeappstore/sdk/ui";
+import { useEffect } from "react";
 import type { DictEntry } from "../data/dictionary";
 import { ToneText } from "../components/ToneText";
 
@@ -29,10 +29,15 @@ const HSK_COLOR: Record<number, string> = {
 };
 
 export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
-  useDocumentTitle(`${entry.simplified} – HanDict`);
+  useEffect(() => {
+    document.title = `${entry.simplified} – HanDict`;
+    return () => {
+      document.title = "HanDict – Chinese Dictionary";
+    };
+  }, [entry.simplified]);
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto px-4 py-6">
       {/* Back button */}
       <button
         onClick={onBack}
@@ -40,7 +45,13 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
         style={{ color: "var(--accent)" }}
       >
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-          <path d="M10 3L5 8l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          <path
+            d="M10 3L5 8l5 5"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
         Back
       </button>
@@ -54,14 +65,22 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
         <button
           onClick={() => onToggleSave(entry.id)}
           aria-label={saved ? "Remove from saved" : "Save word"}
-          className="absolute top-4 right-4 text-2xl hover:scale-110 transition-transform"
+          className="absolute top-4 right-4 p-2 rounded-lg transition-all hover:opacity-70"
+          style={{ color: saved ? "var(--accent)" : "var(--muted)" }}
         >
-          {saved ? "🔖" : "🏷️"}
+          <svg width="22" height="22" viewBox="0 0 20 20" fill={saved ? "currentColor" : "none"} aria-hidden>
+            <path
+              d="M5 3h10a1 1 0 011 1v12.5l-6-3-6 3V4a1 1 0 011-1z"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
 
-        {/* Simplified */}
+        {/* Character */}
         <div
-          className="hanzi text-7xl mb-2 leading-none"
+          className="hanzi text-7xl mb-3 leading-none"
           style={{ color: "var(--accent)" }}
           lang="zh"
         >
@@ -71,20 +90,20 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
         {/* Traditional (if different) */}
         {entry.traditional !== entry.simplified && (
           <div className="text-sm mb-2" style={{ color: "var(--muted)" }}>
-            Traditional: <span className="hanzi text-lg" lang="zh">{entry.traditional}</span>
+            Traditional: <span className="hanzi font-medium" lang="zh">{entry.traditional}</span>
           </div>
         )}
 
-        {/* Pinyin with tones */}
+        {/* Pinyin */}
         <div className="text-2xl font-semibold mb-3">
           <ToneText pinyin={entry.pinyin} />
         </div>
 
         {/* Badges */}
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="flex items-center justify-center gap-2 flex-wrap">
           {entry.hsk !== null && (
             <span
-              className="px-3 py-1 rounded-full text-xs font-bold text-white"
+              className="text-xs font-bold px-2.5 py-1 rounded-full text-white"
               style={{ background: HSK_COLOR[entry.hsk] ?? "#666" }}
             >
               HSK {entry.hsk}
@@ -93,8 +112,8 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
           {entry.partOfSpeech.map((pos) => (
             <span
               key={pos}
-              className="px-3 py-1 rounded-full text-xs font-semibold text-white"
-              style={{ background: POS_COLORS[pos] ?? "var(--muted)" }}
+              className="text-xs font-semibold px-2.5 py-1 rounded-full text-white"
+              style={{ background: POS_COLORS[pos] ?? "#666" }}
             >
               {pos}
             </span>
@@ -104,17 +123,19 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
 
       {/* Definitions */}
       <section className="mb-6">
-        <h2 className="text-lg font-bold mb-3">Definitions</h2>
+        <h2 className="text-lg font-bold mb-3" style={{ color: "var(--ink)" }}>
+          Definitions
+        </h2>
         <ol className="space-y-2">
           {entry.definitions.map((def, i) => (
-            <li key={i} className="flex gap-3 items-start">
+            <li key={i} className="flex gap-3">
               <span
                 className="shrink-0 w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center text-white"
                 style={{ background: "var(--accent)" }}
               >
                 {i + 1}
               </span>
-              <span className="text-base">{def}</span>
+              <span style={{ color: "var(--ink)" }}>{def}</span>
             </li>
           ))}
         </ol>
@@ -122,16 +143,18 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
 
       {/* Example sentences */}
       {entry.examples.length > 0 && (
-        <section className="mb-6">
-          <h2 className="text-lg font-bold mb-3">Example Sentences</h2>
-          <div className="space-y-4">
+        <section>
+          <h2 className="text-lg font-bold mb-3" style={{ color: "var(--ink)" }}>
+            Example Sentences
+          </h2>
+          <div className="space-y-3">
             {entry.examples.map((ex, i) => (
               <div
                 key={i}
                 className="rounded-xl p-4"
-                style={{ background: "var(--panel)", border: "1px solid var(--line)" }}
+                style={{ background: "var(--panel)", border: "1.5px solid var(--line)" }}
               >
-                <p className="hanzi text-xl mb-1" lang="zh" style={{ color: "var(--ink)" }}>
+                <p className="hanzi text-lg mb-1" lang="zh" style={{ color: "var(--ink)" }}>
                   {ex.zh}
                 </p>
                 <p className="text-sm mb-1" style={{ color: "var(--accent)" }}>
@@ -145,49 +168,6 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
           </div>
         </section>
       )}
-
-      {/* Tags */}
-      {entry.tags.length > 0 && (
-        <section className="mb-6">
-          <h2 className="text-lg font-bold mb-3">Topics</h2>
-          <div className="flex flex-wrap gap-2">
-            {entry.tags.map((tag) => (
-              <span
-                key={tag}
-                className="px-3 py-1 rounded-full text-sm capitalize"
-                style={{
-                  background: "var(--panel)",
-                  border: "1px solid var(--line)",
-                  color: "var(--muted)",
-                }}
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Tone guide */}
-      <section
-        className="rounded-xl p-4 mb-6"
-        style={{ background: "var(--panel)", border: "1px solid var(--line)" }}
-      >
-        <h2 className="text-base font-bold mb-3">Tone Guide</h2>
-        <div className="grid grid-cols-2 gap-2 text-sm">
-          {[
-            { n: 1, mark: "ā", name: "1st tone", desc: "High and level", cls: "tone-1" },
-            { n: 2, mark: "á", name: "2nd tone", desc: "Rising", cls: "tone-2" },
-            { n: 3, mark: "ǎ", name: "3rd tone", desc: "Dipping", cls: "tone-3" },
-            { n: 4, mark: "à", name: "4th tone", desc: "Falling", cls: "tone-4" },
-          ].map((t) => (
-            <div key={t.n} className="flex items-center gap-2">
-              <span className={`text-xl font-bold ${t.cls}`}>{t.mark}</span>
-              <span style={{ color: "var(--muted)" }}>{t.name} – {t.desc}</span>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

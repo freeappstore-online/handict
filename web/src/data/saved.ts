@@ -1,16 +1,14 @@
-import { getPreference, setPreference } from "@freeappstore/sdk/persist";
-
-const NAMESPACE = "handict";
-const KEY = "saved-word-ids";
-
-function isSavedIds(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((id) => typeof id === "string" && id.length > 0 && id.length <= 100);
-}
+const STORAGE_KEY = "handict_saved_ids";
 
 export function getSavedIds(): string[] {
-  const res = getPreference<string[]>(NAMESPACE, KEY, isSavedIds);
-  if (!res.ok) throw new Error(`Could not read saved words (${res.reason}). Your existing data has not been changed.`);
-  return res.value ?? [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
 export function toggleSaved(id: string): string[] {
@@ -18,7 +16,11 @@ export function toggleSaved(id: string): string[] {
   const next = current.includes(id)
     ? current.filter((x) => x !== id)
     : [...current, id];
-  const res = setPreference(NAMESPACE, KEY, next, isSavedIds);
-  if (!res.ok) throw new Error(`Could not save this word (${res.reason}). No changes were saved. Check your browser storage and try again.`);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // quota exceeded — return current without saving
+    return current;
+  }
   return next;
 }
