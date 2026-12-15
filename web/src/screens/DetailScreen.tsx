@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import type { DictEntry } from "../data/dictionary";
+import { CopyButton } from "../components/CopyButton";
 import { SpeakButton } from "../components/SpeakButton";
 import { ToneText } from "../components/ToneText";
 
@@ -99,6 +100,7 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
         <div className="pinyin font-semibold mb-3 flex items-center justify-center gap-1">
           <ToneText pinyin={entry.pinyin} />
           <SpeakButton text={entry.simplified} />
+          <CopyButton zh={entry.simplified} en={entry.definitions.join("; ")} pinyin={entry.pinyin} />
         </div>
 
         {/* Badges */}
@@ -160,7 +162,10 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
                   <p className="chinese" lang="zh" style={{ color: "var(--ink)" }}>
                     {ex.zh}
                   </p>
-                  <SpeakButton text={ex.zh} className="shrink-0 -m-2" />
+                  <div className="flex shrink-0 -m-2">
+                    <SpeakButton text={ex.zh} />
+                    <CopyButton zh={ex.zh} en={ex.en} pinyin={ex.pinyin} />
+                  </div>
                 </div>
                 <p className="pinyin mb-1" style={{ color: "var(--accent)" }}>
                   <ToneText pinyin={ex.pinyin} />

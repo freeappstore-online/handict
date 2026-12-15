@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useSetting } from "@freeappstore/sdk/ui";
 import { phone } from "../models/on-device";
 import { browserTranslator, isChinese, modelTranslator, startBrowserTranslator, translate, type Translator } from "../models/translate";
+import { recordTranslation } from "../data/lists";
+import { CopyButton } from "./CopyButton";
 import { SpeakButton } from "./SpeakButton";
 import { ToneText } from "./ToneText";
 
@@ -59,6 +61,14 @@ export function Translation({ text }: { text: string }) {
           : model.status === "idle" ? "Starting the translation model…" : null;
   const current = result?.text === text ? result : null;
   const chinese = current && (isChinese(text) ? text : current.translated);
+  const english = current && (isChinese(text) ? current.translated : text);
+
+  // Kept in History once it has stayed on screen a moment, so that half-typed words are not.
+  useEffect(() => {
+    if (!chinese || !english || !current) return;
+    const kept = setTimeout(() => recordTranslation({ zh: chinese, en: english, pinyin: current.pinyin }), 2000);
+    return () => clearTimeout(kept);
+  }, [chinese, english, current]);
 
   return (
     <section aria-labelledby="translation-heading" className="rounded-xl border-[1.5px] border-line bg-panel p-4">
@@ -76,7 +86,10 @@ export function Translation({ text }: { text: string }) {
             <p className="pinyin mb-1 text-accent"><ToneText pinyin={current.pinyin} /></p>
             {isChinese(text) && <p className="english text-ink">{current.translated}</p>}
           </div>
-          <SpeakButton text={chinese} className="shrink-0 -m-2" />
+          <div className="flex shrink-0 -m-2">
+            <SpeakButton text={chinese} />
+            <CopyButton zh={chinese} en={english!} pinyin={current.pinyin} />
+          </div>
         </div>
       )}
     </section>

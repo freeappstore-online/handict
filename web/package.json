@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test src/data/saved.test.mjs"
+    "test": "node --experimental-strip-types --test src/data/saved.test.mjs src/data/history.test.mjs"
   },
   "dependencies": {
     "@freeappstore/sdk": "^0.22.13",

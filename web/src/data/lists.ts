@@ -1,0 +1,31 @@
+import { createState } from "../models/state";
+import { addCopy, addTranslation, type Copied, type Translated } from "./history";
+
+/** A list kept in this device's storage, shared by every screen and tab. */
+function stored<T extends { zh: string }>(key: string) {
+  const read = (): T[] => {
+    try {
+      const value: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+      return Array.isArray(value) ? (value as T[]) : [];
+    } catch {
+      return [];
+    }
+  };
+  const state = createState<T[]>(read());
+  window.addEventListener("storage", (e) => { if (e.key === key) state.set(read()); });
+  const write = (next: T[]) => {
+    state.set(next);
+    localStorage.setItem(key, JSON.stringify(next));
+  };
+  const remove = (zh: string) => write(state.get().filter((item) => item.zh !== zh));
+  return { use: state.use, get: state.get, write, remove, clear: () => write([]) };
+}
+
+export const translations = stored<Translated>("fas:handict:translations");
+export const copies = stored<Copied>("fas:handict:copied-phrases");
+
+export const recordTranslation = (entry: Omit<Translated, "at">) =>
+  translations.write(addTranslation(translations.get(), { ...entry, at: Date.now() }));
+
+export const recordCopy = (phrase: Omit<Copied, "count" | "at">) =>
+  copies.write(addCopy(copies.get(), phrase, Date.now()));
