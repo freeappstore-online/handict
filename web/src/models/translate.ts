@@ -1,9 +1,9 @@
-import { TRANSFORMERS_CACHE } from './model-worker';
+import { SMALL_MODELS, TRANSFORMERS_CACHE } from './model-worker';
 import { onDevice, phone } from './on-device';
 import { createState } from './state';
 
-/** What translates: the browser's own translator, or the model downloaded to this device. */
-export type Translator = 'browser' | 'model';
+/** What translates: the browser's own translator, or a small or large model downloaded to this device. */
+export type Translator = 'browser' | 'small' | 'model';
 
 export const isChinese = (text: string) => /\p{Script=Han}/u.test(text);
 
@@ -18,7 +18,7 @@ declare const Translator: {
 const supported = 'Translator' in globalThis;
 
 /** `waiting`: the browser only starts its translator from a click or a key press. */
-export const browserTranslator = createState<'unsupported' | 'waiting' | 'downloading' | 'ready'>(supported ? 'waiting' : 'unsupported');
+export const browserTranslator = createState<'unsupported' | 'waiting' | 'downloading' | 'ready' | 'failed'>(supported ? 'waiting' : 'unsupported');
 
 const started: Partial<Record<Language, Promise<BrowserTranslator>>> = {};
 
@@ -37,8 +37,23 @@ function from(source: Language): Promise<BrowserTranslator> {
  */
 export function startBrowserTranslator(): void {
   if (!supported || browserTranslator.get() === 'ready') return;
-  from('en').then(() => from('zh')).then(() => browserTranslator.set('ready'), () => {});
+  from('en').then(() => from('zh')).then(
+    () => browserTranslator.set('ready'),
+    // Waiting for a tap is expected; anything else (no language pack, a policy) will not get better.
+    (error: unknown) => { if ((error as Error)?.name !== 'NotAllowedError') browserTranslator.set('failed'); },
+  );
 }
+
+/** Opus-MT in both directions (`small.worker.ts`): the translator for phones. */
+export const smallTranslator = onDevice<string, string>({
+  name: 'small-translator',
+  spawn: () => new Worker(new URL('./small.worker.ts', import.meta.url), { type: 'module' }),
+  kept: Object.values(SMALL_MODELS).map(({ model }) => ({
+    cache: TRANSFORMERS_CACHE,
+    complete: (url: string) => url.includes(model) && url.endsWith('decoder_model_merged_quantized.onnx'),
+    ours: (url: string) => url.includes(model),
+  })),
+});
 
 /** Tencent Hy-MT3 1.8B, which runs on this device's graphics chip (`local.worker.ts`). */
 export const modelTranslator = onDevice<string, string>({
@@ -53,6 +68,7 @@ export const modelTranslator = onDevice<string, string>({
 export async function translate(text: string, using: Translator, signal?: AbortSignal): Promise<string> {
   const source: Language = isChinese(text) ? 'zh' : 'en';
   if (using === 'browser') return (await from(source)).translate(text, { signal });
+  if (using === 'small') return smallTranslator.run(text, { signal });
   const target = source === 'zh' ? '英语' : '中文';
   return modelTranslator.run(`将以下文本翻译为${target}，注意只需要输出翻译后的结果，不要额外解释：\n\n${text}`, { signal });
 }

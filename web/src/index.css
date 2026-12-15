@@ -87,16 +87,25 @@ h1, h2, h3 {
   font-family: "Fraunces", serif;
 }
 
+/* Settings → Text size scales every rem-based size, the font settings included. */
+@layer base {
+  :root[data-text="sm"] { font-size: 87.5%; }
+  :root[data-text="lg"] { font-size: 112.5%; }
+  :root[data-text="xl"] { font-size: 137.5%; }
+  :root[data-text="xxl"] { font-size: 175%; }
+}
+
 /* Sizes and typefaces come from Settings (fonts.tsx), in rem so the text-size setting still applies. */
 @layer components {
   .chinese { font-family: var(--chinese-font); font-size: var(--chinese-size); }
-  .pinyin { font-family: var(--pinyin-font); font-size: var(--pinyin-size); }
-  .english { font-family: var(--english-font); font-size: var(--english-size); }
+  .pinyin { font-family: var(--pinyin-font); font-size: var(--pinyin-size); overflow-wrap: anywhere; }
+  .english { font-family: var(--english-font); font-size: var(--english-size); overflow-wrap: anywhere; }
   .english.small { font-size: calc(var(--english-size) * 0.875); }
-  /* Headwords: in a list, and a word opened on its own. */
-  .chinese.headword { font-size: calc(var(--chinese-size) * 2); line-height: 1; }
-  .hero .chinese.headword { font-size: calc(var(--chinese-size) * 4); }
-  .hero .pinyin { font-size: calc(var(--pinyin-size) * 1.5); }
+  /* Headwords: in a list, and a word opened on its own. Capped by the screen width, so that the
+     largest sizes still fit a phone. */
+  .chinese.headword { font-size: min(calc(var(--chinese-size) * 2), 18vw); line-height: 1.1; }
+  .hero .chinese.headword { font-size: min(calc(var(--chinese-size) * 4), 28vw); }
+  .hero .pinyin { font-size: min(calc(var(--pinyin-size) * 1.5), 10vw); }
 }
 
 .tone-1 { color: #c0392b; }

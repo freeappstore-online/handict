@@ -634,20 +634,44 @@ export const DICTIONARY: DictEntry[] = [
   },
 ];
 
+/** Pinyin as people type it on a phone: no tone marks or numbers, no spaces, ü as v. */
+export function plainPinyin(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/u\u0308|u:/g, "v") // ü, with or without a tone mark
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z]/g, "");
+}
+
+/** Lower is better: the word itself, then its pinyin, then a meaning, then anything that contains the search. */
+function rank(e: DictEntry, q: string, pinyin: string): number {
+  if (e.simplified === q || e.traditional === q) return 0;
+  const plain = plainPinyin(e.pinyin);
+  if (pinyin && plain === pinyin) return 1;
+  if (e.definitions.some((d) => d.toLowerCase().replace(/^to /, "") === q.replace(/^to /, ""))) return 2;
+  if (pinyin && plain.startsWith(pinyin)) return 3;
+  if (
+    e.simplified.includes(q) ||
+    e.traditional.includes(q) ||
+    (pinyin && plain.includes(pinyin)) ||
+    e.pinyin.toLowerCase().includes(q) ||
+    e.pinyinRaw.toLowerCase().includes(q) ||
+    e.definitions.some((d) => d.toLowerCase().includes(q)) ||
+    e.tags.some((t) => t.toLowerCase().includes(q))
+  ) return 4;
+  return Infinity;
+}
+
 export function search(query: string): DictEntry[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
-
-  return DICTIONARY.filter((e) => {
-    return (
-      e.simplified.includes(q) ||
-      e.traditional.includes(q) ||
-      e.pinyin.toLowerCase().includes(q) ||
-      e.pinyinRaw.toLowerCase().includes(q) ||
-      e.definitions.some((d) => d.toLowerCase().includes(q)) ||
-      e.tags.some((t) => t.toLowerCase().includes(q))
-    );
-  });
+  // Only Latin letters (with tone marks or numbers) can be pinyin.
+  const pinyin = /^[a-zü\u0300-\u036fāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ1-5\s':]+$/.test(q) ? plainPinyin(q) : "";
+  return DICTIONARY.map((e) => ({ e, r: rank(e, q, pinyin) }))
+    .filter(({ r }) => r < Infinity)
+    .sort((a, b) => a.r - b.r)
+    .map(({ e }) => e);
 }
 
 export const HSK_LEVELS = [1, 2, 3, 4, 5, 6] as const;

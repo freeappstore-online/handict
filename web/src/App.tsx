@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { initApp } from "@freeappstore/sdk";
 import { ProfilePage, Shell } from "@freeappstore/sdk/ui";
 import { DICTIONARY, type DictEntry } from "./data/dictionary";
+import { storageProblem } from "./data/lists";
 import { getSavedIds, toggleSaved } from "./data/saved";
+import { StorageNotice } from "./components/StorageNotice";
 import { SearchScreen } from "./screens/SearchScreen";
 import { BrowseScreen } from "./screens/BrowseScreen";
 import { SavedScreen } from "./screens/SavedScreen";
@@ -15,7 +17,7 @@ import { SETTINGS } from "./settings";
 const fas = initApp({ appId: "handict" });
 
 const ABOUT =
-  "HanDict is a free offline Chinese–English dictionary with pinyin, tone colours, HSK level badges, example sentences, and word bookmarking. All data stays on your device. Words are read aloud by your browser’s voice or, if you download it, the Kokoro voice model; searches are translated by your browser’s translator or, if you download it, Tencent Hy-MT3 (both models Apache 2.0, running on this device).";
+  "HanDict is a free offline Chinese–English dictionary with pinyin, tone colours, HSK level badges, example sentences, and word bookmarking. All data stays on your device. Words are read aloud by your browser’s voice or, if you download it, the Kokoro voice model; searches are translated by your browser’s translator or, if you download one, the small Opus-MT models by Helsinki-NLP (CC BY 4.0) or Tencent Hy-MT3 (Apache 2.0, like Kokoro). The models run on this device.";
 
 type Screen = "search" | "browse" | "saved" | "history" | "settings";
 
@@ -89,11 +91,22 @@ export default function App() {
   const [path, setPath] = useState(() => window.location.pathname);
   // Kept here so that a search is still there after opening a word and going back.
   const [query, setQuery] = useState("");
-  const [savedIds, setSavedIds] = useState<string[]>(() => getSavedIds());
+  // Storage that can't be read must not take the whole app down: the dictionary still works.
+  const [savedIds, setSavedIds] = useState<string[]>(() => {
+    try {
+      return getSavedIds();
+    } catch (error) {
+      storageProblem.set(`${(error as Error).message}. Saved words are not available.`);
+      return [];
+    }
+  });
 
   const handleToggleSave = (id: string) => {
-    const next = toggleSaved(id);
-    setSavedIds(next);
+    try {
+      setSavedIds(toggleSaved(id));
+    } catch (error) {
+      storageProblem.set((error as Error).message);
+    }
   };
 
   useEffect(() => {
@@ -129,6 +142,7 @@ export default function App() {
       about={ABOUT}
     >
       <Fonts />
+      <StorageNotice />
       {screen === "settings" ? (
         <ProfilePage app={fas} appName="HanDict" about={ABOUT} settings={SETTINGS}>
           <Models />

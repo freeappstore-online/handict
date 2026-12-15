@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { type ModelState, phone } from './on-device';
 import { betterVoice } from './say';
-import { modelTranslator } from './translate';
+import { modelTranslator, smallTranslator } from './translate';
 
 type Model = { load: () => Promise<void>; stored: () => Promise<boolean>; remove: () => Promise<void>; unavailable?: string; use: () => ModelState };
 
 const MODELS: { model: Model; name: string; size: string; what: string }[] = [
   { model: betterVoice, name: 'Voice model', size: '127 MB', what: 'Reads Chinese aloud when Voice is set to the downloaded model. Works on phones too.' },
+  { model: smallTranslator, name: 'Small translation model', size: '225 MB', what: 'Translates in Search when Translator is set to the small model. Works on phones too.' },
   // Too big for a phone, so not listed there.
-  ...(phone ? [] : [{ model: modelTranslator, name: 'Translation model', size: '1.1 GB', what: 'Translates in Search when Translator is set to the downloaded model. Computers only.' }]),
+  ...(phone ? [] : [{ model: modelTranslator, name: 'Large translation model', size: '1.1 GB', what: 'Translates in Search when Translator is set to the large model. Computers only.' }]),
 ];
 
 /** The models that run on this device, in Settings: what each is, whether it is here, and getting or removing it. */

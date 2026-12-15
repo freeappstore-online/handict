@@ -23,11 +23,12 @@ export const SETTINGS: SettingDefinition[] = [
     type: "select",
     label: "Translator",
     default: "browser" satisfies Translator,
-    description: `Translates what you search for when the dictionary has no entry. Everything stays on this device. The browser’s translator needs Chrome or Edge on a computer and only a small language pack.${phone ? "" : " The model translates better, downloads 1.1 GB once and needs a computer."}`,
-    // The model is more than a phone can hold, so a phone is not offered it.
+    description: `Translates what you search for when the dictionary has no entry. Everything stays on this device. The browser’s translator needs Chrome or Edge on a computer and only a small language pack. The small model downloads 225 MB once and works on phones too.${phone ? "" : " The large model translates best, downloads 1.1 GB once and needs a computer."}`,
+    // The large model is more than a phone can hold, so a phone is not offered it.
     options: [
-      { value: "browser" satisfies Translator, label: "Browser translator (small)" },
-      ...(phone ? [] : [{ value: "model" satisfies Translator, label: "Translation model (1.1 GB)" }]),
+      { value: "browser" satisfies Translator, label: "Browser translator (computers)" },
+      { value: "small" satisfies Translator, label: "Small model (225 MB)" },
+      ...(phone ? [] : [{ value: "model" satisfies Translator, label: "Large model (1.1 GB)" }]),
     ],
   },
   ...FONT_SETTINGS,

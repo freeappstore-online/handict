@@ -1,13 +1,20 @@
 import { useState } from "react";
+import { useToast } from "@freeappstore/sdk/ui";
 import { recordCopy } from "../data/lists";
 
 /** Copies the Chinese of a phrase and counts it among the most used phrases. */
 export function CopyButton({ zh, en, pinyin, className = "" }: { zh: string; en: string; pinyin: string; className?: string }) {
   const [copied, setCopied] = useState(false);
+  const toast = useToast();
 
   const copy = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    await navigator.clipboard.writeText(zh);
+    try {
+      await navigator.clipboard.writeText(zh);
+    } catch {
+      toast.show("This browser did not allow copying. Select the text and copy it instead.", { variant: "error" });
+      return;
+    }
     recordCopy({ zh, en, pinyin });
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);

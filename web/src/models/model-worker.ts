@@ -5,6 +5,11 @@ export const TRANSFORMERS_CACHE = 'transformers-cache';
 export const SPEECH_CACHE = 'speech-model-v1';
 export const VOICE_CACHE = 'voice-model-v1';
 export const VOICE_MODEL = 'onnx-community/Kokoro-82M-v1.1-zh-ONNX';
+/** The small translator (`small.worker.ts`): one model for each direction, about 113 MB each. Pinned: a new revision downloads it again. */
+export const SMALL_MODELS = {
+  toChinese: { model: 'Xenova/opus-mt-en-zh', revision: '046f55aec303cdee3e0318604406d4df20f1e8ea' },
+  toEnglish: { model: 'Xenova/opus-mt-zh-en', revision: '39d480d52a9ea3065a1f117adfe4dbc55de10e6f' },
+};
 
 export type Request<Input> = { type: 'load' } | { type: 'run'; id: number; input: Input } | { type: 'cancel'; id: number };
 export type Reply<Output> =
