@@ -39,11 +39,11 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
   }, [entry.simplified]);
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6">
+    <div className="w-full max-w-2xl mx-auto px-4 py-6">
       {/* Back button */}
       <button
         onClick={onBack}
-        className="flex items-center gap-1 text-sm font-medium mb-6 hover:opacity-70 transition-opacity"
+        className="flex items-center gap-1 min-h-11 -ms-1 ps-1 pe-3 text-sm font-medium mb-3 hover:opacity-70 transition-opacity"
         style={{ color: "var(--accent)" }}
       >
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>

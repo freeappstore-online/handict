@@ -21,53 +21,51 @@ const HSK_COLOR: Record<number, string> = {
 export function EntryCard({ entry, saved, onToggleSave, onClick }: Props) {
   return (
     <div
-      className="rounded-xl p-4 flex items-start gap-4 cursor-pointer hover:shadow-md transition-shadow"
-      style={{ background: "var(--panel)", border: "1.5px solid var(--line)" }}
+      className="rounded-xl border-[1.5px] border-line bg-panel p-4 cursor-pointer hover:shadow-md transition-shadow"
       onClick={onClick}
       role="button"
       tabIndex={0}
       aria-label={`${entry.simplified} – ${entry.definitions[0]}`}
       onKeyDown={(e) => e.key === "Enter" && onClick()}
     >
-      {/* Character */}
-      <div
-        className="chinese headword shrink-0 min-w-14 text-center"
-        style={{ color: "var(--accent)" }}
-        lang="zh"
-      >
-        {entry.simplified}
-      </div>
-
-      {/* Info */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap mb-0.5">
-          <span className="pinyin font-semibold">
-            <ToneText pinyin={entry.pinyin} />
-          </span>
-          {entry.hsk !== null && (
-            <span
-              className="text-xs font-bold px-2 py-0.5 rounded-full text-white"
-              style={{ background: HSK_COLOR[entry.hsk] ?? "#666" }}
-            >
-              HSK {entry.hsk}
-            </span>
-          )}
+      {/* The word and its buttons on one line; pinyin and meaning below, so a phone has room for each. */}
+      <div className="flex items-start gap-2">
+        <div className="chinese headword min-w-0 flex-1 text-accent" lang="zh">
+          {entry.simplified}
         </div>
-        <p className="english small truncate" style={{ color: "var(--muted)" }}>
-          {entry.definitions.slice(0, 3).join(" · ")}
-        </p>
+        <div className="flex shrink-0 -m-2">
+          <SpeakButton text={entry.simplified} />
+          <button
+            type="button"
+            className="inline-flex items-center justify-center min-w-11 min-h-11 rounded-full transition-opacity hover:opacity-70"
+            style={{ color: saved ? "var(--accent)" : "var(--muted)" }}
+            onClick={(e) => { e.stopPropagation(); onToggleSave(entry.id); }}
+            onKeyDown={(e) => e.stopPropagation()} // not the card it sits in
+            aria-label={saved ? "Remove from saved" : "Save word"}
+            aria-pressed={saved}
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill={saved ? "currentColor" : "none"} aria-hidden>
+              <path d="M5 3h10a1 1 0 011 1v12.5l-6-3-6 3V4a1 1 0 011-1z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </div>
       </div>
-
-      <SpeakButton text={entry.simplified} className="shrink-0 -my-2" />
-
-      {/* Save button */}
-      <button
-        className="shrink-0 text-xl hover:scale-110 transition-transform"
-        onClick={(e) => { e.stopPropagation(); onToggleSave(entry.id); }}
-        aria-label={saved ? "Remove from saved" : "Save word"}
-      >
-        {saved ? "🔖" : "🏷️"}
-      </button>
+      <div className="flex items-center gap-2 flex-wrap mt-2">
+        <span className="pinyin font-semibold">
+          <ToneText pinyin={entry.pinyin} />
+        </span>
+        {entry.hsk !== null && (
+          <span
+            className="text-xs font-bold px-2 py-0.5 rounded-full text-white whitespace-nowrap"
+            style={{ background: HSK_COLOR[entry.hsk] ?? "#666" }}
+          >
+            HSK {entry.hsk}
+          </span>
+        )}
+      </div>
+      <p className="english small line-clamp-2 mt-0.5 text-muted">
+        {entry.definitions.slice(0, 3).join(" · ")}
+      </p>
     </div>
   );
 }

@@ -9,6 +9,9 @@ import { ToneText } from "./ToneText";
 
 type Result = { text: string; translated: string; pinyin: string };
 
+/** pinyin-pro spaces punctuation like a syllable: "zǒu ？" reads better as "zǒu？". */
+const spaced = (pinyin: string) => pinyin.replace(/\s+([，。！？、；：,.!?;:])/g, "$1");
+
 /** Translates what was searched for, with the translator chosen in Settings. */
 export function Translation({ text }: { text: string }) {
   const [chosen] = useSetting<Translator>("translator");
@@ -43,7 +46,7 @@ export function Translation({ text }: { text: string }) {
         setError(null);
         const translated = await translate(text, using, controller.signal);
         const { pinyin } = await import("pinyin-pro");
-        if (!controller.signal.aborted) setResult({ text, translated, pinyin: pinyin(isChinese(text) ? text : translated) });
+        if (!controller.signal.aborted) setResult({ text, translated, pinyin: spaced(pinyin(isChinese(text) ? text : translated)) });
       } catch (e) {
         if (!controller.signal.aborted) setError(e instanceof Error ? e.message : String(e));
       }

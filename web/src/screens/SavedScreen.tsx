@@ -12,7 +12,7 @@ export function SavedScreen({ savedIds, onToggleSave, onSelect }: Props) {
   const saved = DICTIONARY.filter((e) => savedIds.includes(e.id));
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6">
+    <div className="w-full max-w-2xl mx-auto px-4 py-6">
       <PageHeader title="Saved Words" />
 
       {saved.length === 0 ? (

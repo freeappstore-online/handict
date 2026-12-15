@@ -87,26 +87,27 @@ function Section({ id, title, empty, count, onClear, children }: {
 
 function Row({ phrase, note, onDelete }: { phrase: Phrase; note: string; onDelete: () => void }) {
   return (
-    <li className="rounded-xl border-[1.5px] border-line bg-panel p-4 flex items-start gap-2">
-      <div className="min-w-0 flex-1">
-        <p className="chinese text-ink" lang="zh">{phrase.zh}</p>
-        <p className="pinyin text-accent"><ToneText pinyin={phrase.pinyin} /></p>
-        <p className="english text-ink">{phrase.en}</p>
-        <p className="text-xs text-muted mt-1">{note}</p>
-      </div>
-      <div className="flex shrink-0 -m-2">
-        <SpeakButton text={phrase.zh} />
-        <CopyButton {...phrase} />
-        <button
-          type="button"
-          onClick={onDelete}
-          aria-label={`Delete ${phrase.zh}`}
-          className="inline-flex items-center justify-center min-w-11 min-h-11 rounded-full text-muted hover:text-danger"
-        >
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden>
-            <path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+    <li className="rounded-xl border-[1.5px] border-line bg-panel p-4">
+      <p className="chinese text-ink" lang="zh">{phrase.zh}</p>
+      <p className="pinyin text-accent"><ToneText pinyin={phrase.pinyin} /></p>
+      <p className="english text-ink">{phrase.en}</p>
+      {/* Buttons share the last line with the note, so the phrase gets the full width on a phone. */}
+      <div className="flex items-center justify-between gap-2 -mb-2 -me-2">
+        <p className="text-xs text-muted">{note}</p>
+        <div className="flex shrink-0">
+          <SpeakButton text={phrase.zh} />
+          <CopyButton {...phrase} />
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={`Delete ${phrase.zh}`}
+            className="inline-flex items-center justify-center min-w-11 min-h-11 rounded-full text-muted hover:text-danger"
+          >
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden>
+              <path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </div>
       </div>
     </li>
   );

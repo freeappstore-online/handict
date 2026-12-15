@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DICTIONARY, byHsk, type DictEntry } from "../data/dictionary";
 import { EntryCard } from "../components/EntryCard";
 import { PageHeader } from "../components/PageHeader";
@@ -21,10 +21,14 @@ const TAGS = [
   "movement",
 ];
 
+/** The filter last chosen, kept while the app is open, so that coming back from a word keeps it. */
+let chosen: { mode: "hsk" | "tag"; hskLevel: number; tag: string } = { mode: "hsk", hskLevel: 1, tag: "all" };
+
 export function BrowseScreen({ savedIds, onToggleSave, onSelect }: Props) {
-  const [mode, setMode] = useState<"hsk" | "tag">("hsk");
-  const [hskLevel, setHskLevel] = useState(1);
-  const [tag, setTag] = useState("all");
+  const [mode, setMode] = useState(chosen.mode);
+  const [hskLevel, setHskLevel] = useState(chosen.hskLevel);
+  const [tag, setTag] = useState(chosen.tag);
+  useEffect(() => { chosen = { mode, hskLevel, tag }; }, [mode, hskLevel, tag]);
 
   const entries =
     mode === "hsk"
@@ -34,7 +38,7 @@ export function BrowseScreen({ savedIds, onToggleSave, onSelect }: Props) {
       : DICTIONARY.filter((e) => e.tags.includes(tag));
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6">
+    <div className="w-full max-w-2xl mx-auto px-4 py-6">
       <PageHeader title="Browse" />
 
       {/* Mode toggle */}

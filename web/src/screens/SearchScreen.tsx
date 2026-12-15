@@ -1,25 +1,21 @@
-import { useState, useCallback } from "react";
 import { search, type DictEntry } from "../data/dictionary";
 import { EntryCard } from "../components/EntryCard";
 import { PageHeader } from "../components/PageHeader";
 import { Translation } from "../components/Translation";
 
 interface Props {
+  query: string;
+  onQueryChange: (query: string) => void;
   savedIds: string[];
   onToggleSave: (id: string) => void;
   onSelect: (entry: DictEntry) => void;
 }
 
-export function SearchScreen({ savedIds, onToggleSave, onSelect }: Props) {
-  const [query, setQuery] = useState("");
+export function SearchScreen({ query, onQueryChange, savedIds, onToggleSave, onSelect }: Props) {
   const results = query.trim() ? search(query) : [];
 
-  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value);
-  }, []);
-
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6">
+    <div className="w-full max-w-2xl mx-auto px-4 py-6">
       <PageHeader title="Search" />
 
       {/* Search bar */}
@@ -34,8 +30,8 @@ export function SearchScreen({ savedIds, onToggleSave, onSelect }: Props) {
           <input
             type="search"
             value={query}
-            onChange={handleChange}
-            placeholder="Search in Chinese, pinyin, or English…"
+            onChange={(e) => onQueryChange(e.target.value)}
+            placeholder="Chinese, pinyin or English"
             aria-label="Search dictionary"
             className="w-full pl-12 pr-4 py-3 rounded-xl text-base outline-none transition-all"
             style={{

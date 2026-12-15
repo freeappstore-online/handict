@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { initApp } from "@freeappstore/sdk";
 import { ProfilePage, Shell } from "@freeappstore/sdk/ui";
-import type { DictEntry } from "./data/dictionary";
+import { DICTIONARY, type DictEntry } from "./data/dictionary";
 import { getSavedIds, toggleSaved } from "./data/saved";
 import { SearchScreen } from "./screens/SearchScreen";
 import { BrowseScreen } from "./screens/BrowseScreen";
@@ -82,9 +82,13 @@ const HREF_TO_SCREEN: Record<string, Screen> = {
   [SETTINGS_PATH]: "settings",
 };
 
+/** Each screen and each word has its own address, so the phone's back gesture stays in the app. */
+const WORD_PATH = "/word/";
+
 export default function App() {
-  const [screen, setScreen] = useState<Screen>("search");
-  const [detail, setDetail] = useState<DictEntry | null>(null);
+  const [path, setPath] = useState(() => window.location.pathname);
+  // Kept here so that a search is still there after opening a word and going back.
+  const [query, setQuery] = useState("");
   const [savedIds, setSavedIds] = useState<string[]>(() => getSavedIds());
 
   const handleToggleSave = (id: string) => {
@@ -92,23 +96,34 @@ export default function App() {
     setSavedIds(next);
   };
 
-  const handleSelect = (entry: DictEntry) => setDetail(entry);
-  const handleBack = () => setDetail(null);
+  useEffect(() => {
+    const sync = () => setPath(window.location.pathname);
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
 
   const navigate = (href: string) => {
-    const s = HREF_TO_SCREEN[href];
-    if (s) {
-      setScreen(s);
-      setDetail(null);
-    }
+    window.history.pushState({ inApp: true }, "", href);
+    setPath(href);
   };
+
+  const detail = path.startsWith(WORD_PATH)
+    ? DICTIONARY.find((e) => e.id === decodeURIComponent(path.slice(WORD_PATH.length))) ?? null
+    : null;
+  const screen: Screen = HREF_TO_SCREEN[path] ?? "search";
+
+  const handleSelect = (entry: DictEntry) => navigate(WORD_PATH + encodeURIComponent(entry.id));
+  // Back to where the word was opened from; a word opened from a link goes to Search.
+  const handleBack = () => (window.history.state?.inApp ? window.history.back() : navigate("/search"));
 
   return (
     <Shell
       app={fas}
       appName="HanDict"
       nav={NAV}
+      navPlacement="bottom"
       onNavigate={navigate}
+      headerAppearance={false}
       profileHref={SETTINGS_PATH}
       settings={SETTINGS}
       about={ABOUT}
@@ -127,6 +142,8 @@ export default function App() {
         />
       ) : screen === "search" ? (
         <SearchScreen
+          query={query}
+          onQueryChange={setQuery}
           savedIds={savedIds}
           onToggleSave={handleToggleSave}
           onSelect={handleSelect}
