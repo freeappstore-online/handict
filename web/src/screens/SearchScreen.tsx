@@ -2,6 +2,7 @@ import { search, type DictEntry } from "../data/dictionary";
 import { EntryCard } from "../components/EntryCard";
 import { PageHeader } from "../components/PageHeader";
 import { Translation } from "../components/Translation";
+import { TranslatorDownload } from "../components/TranslatorDownload";
 
 interface Props {
   query: string;
@@ -20,20 +21,14 @@ export function SearchScreen({ query, onQueryChange, savedIds, onToggleSave, onS
 
       {/* Search bar */}
       <div className="mb-6">
-        <div className="relative">
-          <span
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-xl select-none"
-            aria-hidden
-          >
-            🔍
-          </span>
+        <div>
           <input
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Chinese, pinyin or English"
             aria-label="Search dictionary"
-            className="w-full pl-12 pr-4 py-3 rounded-xl text-base outline-none transition-all"
+            className="w-full px-4 py-3 rounded-xl text-base outline-none transition-all"
             style={{
               background: "var(--panel)",
               border: "2px solid var(--line)",
@@ -47,10 +42,11 @@ export function SearchScreen({ query, onQueryChange, savedIds, onToggleSave, onS
 
       {/* Results */}
       {query.trim() === "" ? (
-        <div className="text-center py-16" style={{ color: "var(--muted)" }}>
-          <div className="text-5xl mb-4">📖</div>
-          <p className="text-lg font-medium">Start typing to search</p>
-          <p className="text-sm mt-1">Search by Chinese characters, pinyin, or English meaning</p>
+        <div className="space-y-4">
+          <p className="text-sm text-muted">
+            Type Chinese, pinyin (tones optional) or English. Anything not in the dictionary is translated.
+          </p>
+          <TranslatorDownload compact />
         </div>
       ) : results.length === 0 ? (
         <div className="space-y-3">

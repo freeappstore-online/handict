@@ -87,6 +87,13 @@ h1, h2, h3 {
   font-family: "Fraunces", serif;
 }
 
+/* Room under the content for the dock (Dock.tsx), up to tablet width. */
+@layer base {
+  @media (width < 64rem) {
+    .fas-main { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  }
+}
+
 /* Settings → Text size scales every rem-based size, the font settings included. */
 @layer base {
   :root[data-text="sm"] { font-size: 87.5%; }

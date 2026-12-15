@@ -5,6 +5,7 @@ import { DICTIONARY, type DictEntry } from "./data/dictionary";
 import { storageProblem } from "./data/lists";
 import { getSavedIds, toggleSaved } from "./data/saved";
 import { StorageNotice } from "./components/StorageNotice";
+import { Dock } from "./components/Dock";
 import { SearchScreen } from "./screens/SearchScreen";
 import { BrowseScreen } from "./screens/BrowseScreen";
 import { SavedScreen } from "./screens/SavedScreen";
@@ -134,7 +135,8 @@ export default function App() {
       app={fas}
       appName="HanDict"
       nav={NAV}
-      navPlacement="bottom"
+      renderNav={(nav) => <Dock {...nav} />}
+      statusBar={false} // the dock holds the bottom edge
       onNavigate={navigate}
       headerAppearance={false}
       profileHref={SETTINGS_PATH}

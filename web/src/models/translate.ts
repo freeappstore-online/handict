@@ -16,6 +16,8 @@ declare const Translator: {
 };
 
 const supported = 'Translator' in globalThis;
+/** Whether this browser has a translator of its own: Chrome and Edge on computers. */
+export const browserSupported = supported;
 
 /** `waiting`: the browser only starts its translator from a click or a key press. */
 export const browserTranslator = createState<'unsupported' | 'waiting' | 'downloading' | 'ready' | 'failed'>(supported ? 'waiting' : 'unsupported');
