@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import type { DictEntry } from "../data/dictionary";
 import { CopyButton } from "../components/CopyButton";
+import { Phrase } from "../components/Phrase";
 import { SpeakButton } from "../components/SpeakButton";
 import { ToneText } from "../components/ToneText";
 
@@ -158,15 +159,12 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
                 className="rounded-xl p-4"
                 style={{ background: "var(--panel)", border: "1.5px solid var(--line)" }}
               >
-                <div className="flex items-start justify-between gap-2 mb-1">
-                  <p className="chinese" lang="zh" style={{ color: "var(--ink)" }}>
-                    {ex.zh}
-                  </p>
-                  <div className="flex shrink-0 -m-2">
-                    <SpeakButton text={ex.zh} />
-                    <CopyButton zh={ex.zh} en={ex.en} pinyin={ex.pinyin} />
-                  </div>
-                </div>
+                <Phrase
+                  id={`example-${entry.id}-${i}`}
+                  zh={ex.zh}
+                  className="mb-1 text-ink"
+                  actions={<><SpeakButton text={ex.zh} /><CopyButton zh={ex.zh} en={ex.en} pinyin={ex.pinyin} /></>}
+                />
                 <p className="pinyin mb-1" style={{ color: "var(--accent)" }}>
                   <ToneText pinyin={ex.pinyin} />
                 </p>

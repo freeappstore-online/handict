@@ -4,10 +4,11 @@ import { mostUsed } from "../data/history";
 import { copies, translations } from "../data/lists";
 import { CopyButton } from "../components/CopyButton";
 import { PageHeader } from "../components/PageHeader";
+import { Phrase } from "../components/Phrase";
 import { SpeakButton } from "../components/SpeakButton";
 import { ToneText } from "../components/ToneText";
 
-type Phrase = { zh: string; en: string; pinyin: string };
+type Entry = { zh: string; en: string; pinyin: string };
 type ListName = "copied" | "translations";
 
 /** The phrases copied most, and every translation made, each kept on this device. */
@@ -28,7 +29,7 @@ export function HistoryScreen() {
         count={copied.length}
       >
         {copied.map((p) => (
-          <Row key={p.zh} phrase={p} note={`Copied ${p.count}×`} onDelete={() => copies.remove(p.zh)} />
+          <Row key={p.zh} id={`copied-${p.zh}`} phrase={p} note={`Copied ${p.count}×`} onDelete={() => copies.remove(p.zh)} />
         ))}
       </Section>
 
@@ -40,7 +41,7 @@ export function HistoryScreen() {
         count={translated.length}
       >
         {translated.map((p) => (
-          <Row key={p.zh} phrase={p} note={new Date(p.at).toLocaleString()} onDelete={() => translations.remove(p.zh)} />
+          <Row key={p.zh} id={`translated-${p.zh}`} phrase={p} note={new Date(p.at).toLocaleString()} onDelete={() => translations.remove(p.zh)} />
         ))}
       </Section>
 
@@ -85,10 +86,10 @@ function Section({ id, title, empty, count, onClear, children }: {
   );
 }
 
-function Row({ phrase, note, onDelete }: { phrase: Phrase; note: string; onDelete: () => void }) {
+function Row({ id, phrase, note, onDelete }: { id: string; phrase: Entry; note: string; onDelete: () => void }) {
   return (
     <li className="rounded-xl border-[1.5px] border-line bg-panel p-4">
-      <p className="chinese text-ink" lang="zh">{phrase.zh}</p>
+      <Phrase id={id} zh={phrase.zh} className="text-ink" />
       <p className="pinyin text-accent"><ToneText pinyin={phrase.pinyin} /></p>
       <p className="english text-ink">{phrase.en}</p>
       {/* Buttons share the last line with the note, so the phrase gets the full width on a phone. */}

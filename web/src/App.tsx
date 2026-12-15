@@ -18,7 +18,7 @@ import { SETTINGS } from "./settings";
 const fas = initApp({ appId: "handict" });
 
 const ABOUT =
-  "HanDict is a free offline Chinese–English dictionary with pinyin, tone colours, HSK level badges, example sentences, and word bookmarking. All data stays on your device. Words are read aloud by your browser’s voice or, if you download it, the Kokoro voice model; searches are translated by your browser’s translator or, if you download one, the small Opus-MT models by Helsinki-NLP (CC BY 4.0) or Tencent Hy-MT3 (Apache 2.0, like Kokoro). The models run on this device.";
+  "HanDict is a free offline Chinese–English dictionary with pinyin, tone colours, HSK level badges, example sentences, and word bookmarking. All data stays on your device. Words are read aloud by your browser’s voice or, if you download it, the Kokoro voice model; searches are translated by your browser’s translator or, if you download one, the small Opus-MT models by Helsinki-NLP (CC BY 4.0) or Tencent Hy-MT3 (Apache 2.0, like Kokoro). The models run on this device. Meanings of tapped words are from CC-CEDICT (CC BY-SA 4.0).";
 
 type Screen = "search" | "browse" | "saved" | "history" | "settings";
 

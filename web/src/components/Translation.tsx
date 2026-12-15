@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { isChinese, startBrowserTranslator, translate } from "../models/translate";
 import { recordTranslation } from "../data/lists";
 import { CopyButton } from "./CopyButton";
+import { Phrase } from "./Phrase";
 import { SpeakButton } from "./SpeakButton";
 import { ToneText } from "./ToneText";
 import { TranslatorDownload } from "./TranslatorDownload";
@@ -79,16 +80,15 @@ export function Translation({ text }: { text: string }) {
       ) : !current || !chinese ? (
         <p role="status" className="text-sm text-muted">Translating…</p>
       ) : (
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="chinese text-ink" lang="zh">{chinese}</p>
-            <p className="pinyin mb-1 text-accent"><ToneText pinyin={current.pinyin} /></p>
-            {isChinese(text) && <p className="english text-ink">{current.translated}</p>}
-          </div>
-          <div className="flex shrink-0 -m-2">
-            <SpeakButton text={chinese} />
-            <CopyButton zh={chinese} en={english!} pinyin={current.pinyin} />
-          </div>
+        <div>
+          <Phrase
+            id="translation"
+            zh={chinese}
+            className="text-ink"
+            actions={<><SpeakButton text={chinese} /><CopyButton zh={chinese} en={english!} pinyin={current.pinyin} /></>}
+          />
+          <p className="pinyin mb-1 text-accent"><ToneText pinyin={current.pinyin} /></p>
+          {isChinese(text) && <p className="english text-ink">{current.translated}</p>}
         </div>
       )}
     </section>
