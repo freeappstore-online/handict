@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { search, type DictEntry } from "../data/dictionary";
 import { EntryCard } from "../components/EntryCard";
 import { PageHeader } from "../components/PageHeader";
+import { Translation } from "../components/Translation";
 
 interface Props {
   savedIds: string[];
@@ -56,10 +57,11 @@ export function SearchScreen({ savedIds, onToggleSave, onSelect }: Props) {
           <p className="text-sm mt-1">Search by Chinese characters, pinyin, or English meaning</p>
         </div>
       ) : results.length === 0 ? (
-        <div className="text-center py-16" style={{ color: "var(--muted)" }}>
-          <div className="text-5xl mb-4">🤔</div>
-          <p className="text-lg font-medium">No results for "{query}"</p>
-          <p className="text-sm mt-1">Try a different spelling or search term</p>
+        <div className="space-y-3">
+          <p className="text-sm" style={{ color: "var(--muted)" }}>
+            No dictionary entry for "{query.trim()}"
+          </p>
+          <Translation text={query.trim()} />
         </div>
       ) : (
         <div className="space-y-3">

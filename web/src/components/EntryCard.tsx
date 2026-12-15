@@ -1,4 +1,5 @@
 import type { DictEntry } from "../data/dictionary";
+import { SpeakButton } from "./SpeakButton";
 import { ToneText } from "./ToneText";
 
 interface Props {
@@ -30,7 +31,7 @@ export function EntryCard({ entry, saved, onToggleSave, onClick }: Props) {
     >
       {/* Character */}
       <div
-        className="hanzi text-4xl leading-none shrink-0 w-14 text-center"
+        className="chinese headword shrink-0 min-w-14 text-center"
         style={{ color: "var(--accent)" }}
         lang="zh"
       >
@@ -40,7 +41,7 @@ export function EntryCard({ entry, saved, onToggleSave, onClick }: Props) {
       {/* Info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap mb-0.5">
-          <span className="text-base font-semibold">
+          <span className="pinyin font-semibold">
             <ToneText pinyin={entry.pinyin} />
           </span>
           {entry.hsk !== null && (
@@ -52,10 +53,12 @@ export function EntryCard({ entry, saved, onToggleSave, onClick }: Props) {
             </span>
           )}
         </div>
-        <p className="text-sm truncate" style={{ color: "var(--muted)" }}>
+        <p className="english small truncate" style={{ color: "var(--muted)" }}>
           {entry.definitions.slice(0, 3).join(" · ")}
         </p>
       </div>
+
+      <SpeakButton text={entry.simplified} className="shrink-0 -my-2" />
 
       {/* Save button */}
       <button

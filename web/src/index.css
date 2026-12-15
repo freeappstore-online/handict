@@ -38,6 +38,12 @@
   --danger: #dc2626;
   --accent: #c0392b;
   --accent-soft: #fff0f0;
+  --chinese-font: serif;
+  --chinese-size: 1.125rem;
+  --pinyin-font: "Manrope", system-ui, sans-serif;
+  --pinyin-size: 1rem;
+  --english-font: "Manrope", system-ui, sans-serif;
+  --english-size: 1rem;
   font-family: "Manrope", system-ui, sans-serif;
 }
 
@@ -81,8 +87,16 @@ h1, h2, h3 {
   font-family: "Fraunces", serif;
 }
 
-.hanzi {
-  font-family: serif;
+/* Sizes and typefaces come from Settings (fonts.tsx), in rem so the text-size setting still applies. */
+@layer components {
+  .chinese { font-family: var(--chinese-font); font-size: var(--chinese-size); }
+  .pinyin { font-family: var(--pinyin-font); font-size: var(--pinyin-size); }
+  .english { font-family: var(--english-font); font-size: var(--english-size); }
+  .english.small { font-size: calc(var(--english-size) * 0.875); }
+  /* Headwords: in a list, and a word opened on its own. */
+  .chinese.headword { font-size: calc(var(--chinese-size) * 2); line-height: 1; }
+  .hero .chinese.headword { font-size: calc(var(--chinese-size) * 4); }
+  .hero .pinyin { font-size: calc(var(--pinyin-size) * 1.5); }
 }
 
 .tone-1 { color: #c0392b; }

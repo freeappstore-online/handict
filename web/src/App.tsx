@@ -1,19 +1,25 @@
 import { useState } from "react";
 import { initApp } from "@freeappstore/sdk";
-import { Shell } from "@freeappstore/sdk/ui";
+import { ProfilePage, Shell } from "@freeappstore/sdk/ui";
 import type { DictEntry } from "./data/dictionary";
 import { getSavedIds, toggleSaved } from "./data/saved";
 import { SearchScreen } from "./screens/SearchScreen";
 import { BrowseScreen } from "./screens/BrowseScreen";
 import { SavedScreen } from "./screens/SavedScreen";
 import { DetailScreen } from "./screens/DetailScreen";
+import { Fonts } from "./fonts";
+import { Models } from "./models/Models";
+import { SETTINGS } from "./settings";
 
 const fas = initApp({ appId: "handict" });
 
 const ABOUT =
-  "HanDict is a free offline Chinese–English dictionary with pinyin, tone colours, HSK level badges, example sentences, and word bookmarking. All data stays on your device.";
+  "HanDict is a free offline Chinese–English dictionary with pinyin, tone colours, HSK level badges, example sentences, and word bookmarking. All data stays on your device. Words are read aloud by your browser’s voice or, if you download it, the Kokoro voice model; searches are translated by your browser’s translator or, if you download it, Tencent Hy-MT3 (both models Apache 2.0, running on this device).";
 
-type Screen = "search" | "browse" | "saved";
+type Screen = "search" | "browse" | "saved" | "settings";
+
+/** Settings is the app's own page, so that it can hold the models. */
+const SETTINGS_PATH = "/settings";
 
 const NAV = [
   {
@@ -60,6 +66,7 @@ const HREF_TO_SCREEN: Record<string, Screen> = {
   "/search": "search",
   "/browse": "browse",
   "/saved": "saved",
+  [SETTINGS_PATH]: "settings",
 };
 
 export default function App() {
@@ -89,9 +96,16 @@ export default function App() {
       appName="HanDict"
       nav={NAV}
       onNavigate={navigate}
+      profileHref={SETTINGS_PATH}
+      settings={SETTINGS}
       about={ABOUT}
     >
-      {detail ? (
+      <Fonts />
+      {screen === "settings" ? (
+        <ProfilePage app={fas} appName="HanDict" about={ABOUT} settings={SETTINGS}>
+          <Models />
+        </ProfilePage>
+      ) : detail ? (
         <DetailScreen
           entry={detail}
           saved={savedIds.includes(detail.id)}

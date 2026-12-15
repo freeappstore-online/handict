@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import type { DictEntry } from "../data/dictionary";
+import { SpeakButton } from "../components/SpeakButton";
 import { ToneText } from "../components/ToneText";
 
 interface Props {
@@ -58,7 +59,7 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
 
       {/* Character hero */}
       <div
-        className="rounded-2xl p-8 mb-6 text-center relative"
+        className="hero rounded-2xl p-8 mb-6 text-center relative"
         style={{ background: "var(--accent-soft)", border: "1.5px solid var(--line)" }}
       >
         {/* Save button */}
@@ -80,7 +81,7 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
 
         {/* Character */}
         <div
-          className="hanzi text-7xl mb-3 leading-none"
+          className="chinese headword mb-3"
           style={{ color: "var(--accent)" }}
           lang="zh"
         >
@@ -90,13 +91,14 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
         {/* Traditional (if different) */}
         {entry.traditional !== entry.simplified && (
           <div className="text-sm mb-2" style={{ color: "var(--muted)" }}>
-            Traditional: <span className="hanzi font-medium" lang="zh">{entry.traditional}</span>
+            Traditional: <span className="chinese font-medium" lang="zh">{entry.traditional}</span>
           </div>
         )}
 
         {/* Pinyin */}
-        <div className="text-2xl font-semibold mb-3">
+        <div className="pinyin font-semibold mb-3 flex items-center justify-center gap-1">
           <ToneText pinyin={entry.pinyin} />
+          <SpeakButton text={entry.simplified} />
         </div>
 
         {/* Badges */}
@@ -135,7 +137,7 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
               >
                 {i + 1}
               </span>
-              <span style={{ color: "var(--ink)" }}>{def}</span>
+              <span className="english" style={{ color: "var(--ink)" }}>{def}</span>
             </li>
           ))}
         </ol>
@@ -154,13 +156,16 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
                 className="rounded-xl p-4"
                 style={{ background: "var(--panel)", border: "1.5px solid var(--line)" }}
               >
-                <p className="hanzi text-lg mb-1" lang="zh" style={{ color: "var(--ink)" }}>
-                  {ex.zh}
-                </p>
-                <p className="text-sm mb-1" style={{ color: "var(--accent)" }}>
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <p className="chinese" lang="zh" style={{ color: "var(--ink)" }}>
+                    {ex.zh}
+                  </p>
+                  <SpeakButton text={ex.zh} className="shrink-0 -m-2" />
+                </div>
+                <p className="pinyin mb-1" style={{ color: "var(--accent)" }}>
                   <ToneText pinyin={ex.pinyin} />
                 </p>
-                <p className="text-sm" style={{ color: "var(--muted)" }}>
+                <p className="english small" style={{ color: "var(--muted)" }}>
                   {ex.en}
                 </p>
               </div>
