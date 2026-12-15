@@ -4,9 +4,15 @@ import type { ShellNavContext } from "@freeappstore/sdk/ui";
  * The main screens, as in the store's other apps: a dock fixed to the bottom up to tablet width
  * (icon over label, clear of the home indicator), and a plain row in the top bar on a computer.
  */
+/** The tab last shown, so that a word page opened from it keeps it highlighted. */
+let lastTab = "";
+
 export function Dock({ items, currentPath, onNavigate }: ShellNavContext) {
   const path = currentPath.split(/[?#]/)[0]!;
-  const current = path === "/" ? "/search" : path;
+  const here = path === "/" ? "/search" : path;
+  if (items.some((item) => item.href === here)) lastTab = here;
+  // Settings is not a tab; a word page belongs to the tab it was opened from.
+  const current = here.startsWith("/word/") ? lastTab : here;
   return (
     <nav
       aria-label="Main"

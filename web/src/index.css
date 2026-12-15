@@ -83,7 +83,8 @@ body {
   color: var(--ink);
 }
 
-h1, h2, h3 {
+/* Headings in Fraunces; a Chinese headword keeps the Chinese font chosen in Settings. */
+:is(h1, h2, h3):not(.chinese) {
   font-family: "Fraunces", serif;
 }
 
@@ -97,6 +98,10 @@ h1, h2, h3 {
       clip-path: inset(50%); white-space: nowrap;
     }
   }
+}
+/* Unlayered, to win over the SDK header's own margin: no gap where its title was. */
+@media (width < 64rem) {
+  .fas-page-header:not(:has(.fas-page-header__description, button)) { margin-bottom: 0; }
 }
 
 /* Settings → Text size scales every rem-based size, the font settings included. */

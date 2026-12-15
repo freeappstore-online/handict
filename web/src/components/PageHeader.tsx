@@ -13,9 +13,10 @@ export function PageHeader({ title, docTitle }: Props) {
 
   return (
     <h1
-      className="sr-only lg:not-sr-only lg:mb-6 lg:block lg:text-2xl lg:font-bold"
+      className="sr-only focus:outline-none lg:not-sr-only lg:mb-6 lg:block lg:text-2xl lg:font-bold"
       style={{ color: "var(--ink)", fontFamily: '"Fraunces", serif' }}
       tabIndex={-1}
+      data-fas-page-heading=""
     >
       {title}
     </h1>

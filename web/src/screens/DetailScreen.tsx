@@ -81,14 +81,16 @@ export function DetailScreen({ entry, saved, onToggleSave, onBack }: Props) {
           </svg>
         </button>
 
-        {/* Character */}
-        <div
-          className="chinese headword mb-3"
+        {/* Character: the page's heading, where Shell puts focus after navigating here. */}
+        <h1
+          className="chinese headword mb-3 focus:outline-none"
           style={{ color: "var(--accent)" }}
           lang="zh"
+          tabIndex={-1}
+          data-fas-page-heading=""
         >
           {entry.simplified}
-        </div>
+        </h1>
 
         {/* Traditional (if different) */}
         {entry.traditional !== entry.simplified && (

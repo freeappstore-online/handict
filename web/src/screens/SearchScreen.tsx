@@ -27,6 +27,13 @@ export function SearchScreen({ query, onQueryChange, savedIds, onToggleSave, onS
           <input
             ref={box}
             type="search"
+            enterKeyHint="search"
+            autoCapitalize="none"
+            autoCorrect="off"
+            autoComplete="off"
+            spellCheck={false}
+            // Enter puts the keyboard away, uncovering the results.
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }}
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Chinese, pinyin or English"

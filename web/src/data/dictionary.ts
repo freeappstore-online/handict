@@ -673,9 +673,3 @@ export function search(query: string): DictEntry[] {
     .sort((a, b) => a.r - b.r)
     .map(({ e }) => e);
 }
-
-export const HSK_LEVELS = [1, 2, 3, 4, 5, 6] as const;
-
-export function byHsk(level: number): DictEntry[] {
-  return DICTIONARY.filter((e) => e.hsk === level);
-}
