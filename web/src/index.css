@@ -91,6 +91,11 @@ h1, h2, h3 {
 @layer base {
   @media (width < 64rem) {
     .fas-main { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+    /* No page titles where the dock shows the page (PageHeader hides its own); kept for screen readers. */
+    .fas-page-header__title {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
   }
 }
 

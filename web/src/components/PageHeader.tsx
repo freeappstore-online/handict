@@ -5,7 +5,7 @@ interface Props {
   docTitle?: string; // optional override for document title
 }
 
-/** Simple page header — h1 that also sets the document title. */
+/** The page title, also the document title. Hidden on phones and tablets, where the dock shows the page; screen readers still get it. */
 export function PageHeader({ title, docTitle }: Props) {
   useEffect(() => {
     document.title = `${docTitle ?? title} – HanDict`;
@@ -13,7 +13,7 @@ export function PageHeader({ title, docTitle }: Props) {
 
   return (
     <h1
-      className="text-2xl font-bold mb-6"
+      className="sr-only lg:not-sr-only lg:mb-6 lg:block lg:text-2xl lg:font-bold"
       style={{ color: "var(--ink)", fontFamily: '"Fraunces", serif' }}
       tabIndex={-1}
     >
